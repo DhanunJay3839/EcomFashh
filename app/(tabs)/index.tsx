@@ -1,75 +1,136 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  ScrollView,
+  ImageSourcePropType,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Fontisto } from '@expo/vector-icons';
+import Header from '../components/header';
+import Category from '../components/category';
+import ProductCard from '../components/ProductCard';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+const categories = ['Trending Now', 'All', 'New', 'Mens', 'Womens'];
 
-export default function HomeScreen() {
+const productData: {
+  title: string;
+  price: string;
+  image: ImageSourcePropType;
+}[] = [
+  {
+    title: 'Jacket Jeans',
+    price: '$45.9',
+    image: require('../../assets/images/shirt5.jpeg'),
+  },
+  {
+    title: 'Red Hoodie',
+    price: '$39.0',
+    image: require('../../assets/images/shirt2.jpeg'),
+  },
+  {
+    title: 'Classic Shirt',
+    price: '$29.9',
+    image: require('../../assets/images/shirt3.jpeg'),
+  },
+  {
+    title: 'Denim Jacket',
+    price: '$50.0',
+    image: require('../../assets/images/shirt4.jpeg'),
+  },
+];
+
+const HomeScreen: React.FC = () => {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Trending Now');
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.container} edges={[ 'left', 'right','top']}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+        <Header />
+
+        <Text style={styles.title}>Match Your Style</Text>
+
+        <View style={styles.inputContainer}>
+          <Fontisto name="search" size={20} color="#C0C0C0" />
+          <TextInput
+            style={styles.input}
+            placeholder="Search"
+            placeholderTextColor="grey"
+          />
+        </View>
+
+        <FlatList
+          data={categories}
+          renderItem={({ item }) => (
+            <Category
+              item={item}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+            />
+          )}
+          keyExtractor={(item) => item}
+          horizontal
+          contentContainerStyle={styles.categoryList}
+          showsHorizontalScrollIndicator={false}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+        <View style={styles.productsWrapper}>
+          {productData.map((product, index) => (
+            <ProductCard
+              key={index}
+              title={product.title}
+              price={product.price}
+              image={product.image}
+            />
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
-}
+};
+
+export default HomeScreen;
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    paddingTop : 20,
+    backgroundColor: '#FDF0F3',
+    paddingHorizontal: 12,
+  },
+  title: {
+    fontSize: 28,
+    color: '#000000',
+    marginTop: 20,
+    fontWeight: '600',
+  },
+  inputContainer: {
     flexDirection: 'row',
+    backgroundColor: 'white',
+    height: 48,
+    borderRadius: 12,
     alignItems: 'center',
-    gap: 8,
+    paddingHorizontal: 12,
+    marginTop: 16,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  input: {
+    fontSize: 16,
+    marginLeft: 10,
+    flex: 1,
+    color: 'black',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  categoryList: {
+    marginTop: 20,
+    paddingLeft: 2,
+  },
+  productsWrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    gap: 15,
   },
 });
